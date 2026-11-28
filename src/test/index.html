@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { background:#121216; color:#e6e6ea; font:14px system-ui; display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; margin:0; gap:16px; }
+  #zone { width:60%; height:40%; border:2px dashed #4f6bed; border-radius:12px; display:flex; align-items:center; justify-content:center; transition:.2s; }
+  #zone.over { background:#1d2440; }
+  #log { width:60%; white-space:pre-wrap; font-family:monospace; font-size:12px; color:#8a8a94; }
+</style>
+</head>
+<body>
+  <div id="zone">Перетащи файл сюда</div>
+  <div id="log"></div>
+<script>
+  const zone = document.getElementById('zone');
+  const log = document.getElementById('log');
+  const p = (s) => log.textContent += s + '\n';
+  window.__events = [];
+  for (const t of ['dragenter', 'dragover', 'drop']) {
+    zone.addEventListener(t, (e) => {
+      e.preventDefault();
+      window.__events.push(t);
+      if (t === 'dragover') zone.classList.add('over');
+      if (t === 'drop') {
+        zone.classList.remove('over');
+        const f = [...e.dataTransfer.files].map(x => `${x.name} ${x.type} ${x.size}b`);
+        const types = [...e.dataTransfer.types];
+        p(`DROP files=[${f}] types=[${types}]`);
+        window.__dropped = [...e.dataTransfer.files];
+      }
+    });
+  }
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => e.preventDefault());
+  document.addEventListener('keydown', async (e) => {
+    p(`key: code=${e.code} ctrl=${e.ctrlKey} shift=${e.shiftKey} trusted=${e.isTrusted}`);
+    if (e.code === 'KeyV') {
+      try {
+        const items = await navigator.clipboard.read();
+        p('page read types: ' + JSON.stringify(items.map(i => i.types)));
+      } catch (err) { p('page read fail: ' + err.name + ' ' + err.message); }
+    }
+  });
+</script>
+</body>
+</html>

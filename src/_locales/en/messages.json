@@ -1,0 +1,9 @@
+{
+  "description": {
+    "message": "Drops the clipboard image as a file right under your cursor with a hotkey — drag & drop, no saving."
+  },
+  "toggle_on": { "message": "Enabled" },
+  "toggle_off": { "message": "Disabled" },
+  "set_hotkey": { "message": "Set hotkey" },
+  "listening": { "message": "Press keys… (Esc to cancel)" }
+}
